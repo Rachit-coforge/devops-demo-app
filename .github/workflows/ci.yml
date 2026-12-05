@@ -119,18 +119,16 @@ jobs:
           }
 
           $jsonBody = $payload | ConvertTo-Json -Depth 10
+          $jsonBody | Out-File -FilePath payload.json -Encoding utf8
 
-          $response = Invoke-RestMethod `
-            -Uri "https://tp0k9mjr-8000.inc1.devtunnels.ms/api/incidents/ci" `
-            -Method POST `
-            -Headers @{
-              Authorization = "Bearer ${{ secrets.CI_API_TOKEN }}"
-              "X-Tunnel-Skip-AntiPhishing-Page" = "true"
-            } `
-            -ContentType "application/json" `
-            -Body $jsonBody `
-            -TimeoutSec 15
+          curl.exe -sS -w "`nHTTP_STATUS:%{http_code}`n" `
+            --max-time 15 `
+            -X POST "https://tp0k9mjr-8000.inc1.devtunnels.ms/api/incidents/ci" `
+            -H "Authorization: Bearer ${{ secrets.CI_API_TOKEN }}" `
+            -H "X-Tunnel-Skip-AntiPhishing-Page: true" `
+            -H "Content-Type: application/json" `
+            --data-binary "@payload.json"
 
-          Write-Host "Incident stored successfully"
-
-          $response
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
