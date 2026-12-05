@@ -12,7 +12,7 @@ jobs:
 
     name: Build, Test, and Simulate Deployment
 
-    runs-on: [self-hosted, Windows, X64]
+    runs-on: windows-latest
 
     steps:
 
@@ -91,15 +91,16 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-                 # Step 9: Report failure to DevOps Agent
+      # Step 9: Report failure to DevOps Agent
       - name: Report Failure To DevOps Agent
         if: failure()
         shell: powershell
         run: |
 
+          # Read complete log
           $pipelineLogs = Get-Content pipeline.log -Raw
 
-          # Store complete failure log
+          # Store complete failure content
           $errorMessage = $pipelineLogs
 
           $payload = @{
@@ -127,5 +128,7 @@ jobs:
             } `
             -ContentType "application/json" `
             -Body $jsonBody
+
+          Write-Host "Incident stored successfully"
 
           $response
