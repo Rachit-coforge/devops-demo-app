@@ -125,9 +125,11 @@ jobs:
             -Method POST `
             -Headers @{
               Authorization = "Bearer ${{ secrets.CI_API_TOKEN }}"
+              "X-Tunnel-Skip-AntiPhishing-Page" = "true"
             } `
             -ContentType "application/json" `
-            -Body $jsonBody
+            -Body $jsonBody `
+            -TimeoutSec 15
 
           Write-Host "Incident stored successfully"
 
