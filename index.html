@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Demo Application | Autonomous DevOps Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-content">
+      <a href="#" class="brand" aria-label="DevOps Demo Application Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </span>
+        <span class="brand-text">DevOps Demo Application</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#status" class="nav-link">Status</a>
+        <a href="#pipeline" class="nav-link">Pipeline</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="overview" class="hero">
+      <div class="hero-badge">CI/CD Test Target</div>
+      <h1 class="hero-title">Autonomous DevOps Agent Demo</h1>
+      <p class="hero-subtitle">
+        A lightweight, dependency-free dashboard built for testing GitHub Actions CI/CD pipelines,
+        automated build verification, and failure detection workflows.
+      </p>
+      <div class="hero-actions">
+        <button id="alertButton" type="button" class="btn btn-primary">
+          Trigger Health Check Alert
+        </button>
+        <div id="statusIndicator" class="status-pill status-running" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Application Running</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="status" class="dashboard-grid" aria-label="Application Metrics">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Runtime Status</h2>
+          <span class="badge badge-success">Healthy</span>
+        </div>
+        <p class="card-description">
+          Live operational state monitored for automated pipeline validation.
+        </p>
+        <dl class="meta-list">
+          <div class="meta-item">
+            <dt>Service State</dt>
+            <dd id="serviceState">Active &amp; Operational</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Last Checked</dt>
+            <dd id="lastChecked">Initializing...</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Build &amp; Environment</h2>
+          <span class="badge badge-info">CI Ready</span>
+        </div>
+        <p class="card-description">
+          Current release metadata for the Autonomous DevOps Agent test suite.
+        </p>
+        <dl class="meta-list">
+          <div class="meta-item">
+            <dt>Application Version</dt>
+            <dd id="appVersion">v1.0.0</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Environment</dt>
+            <dd id="appEnvironment">Production (Simulated)</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article id="pipeline" class="card">
+        <div class="card-header">
+          <h2 class="card-title">Pipeline Verification</h2>
+          <span class="badge badge-neutral">GitHub Actions</span>
+        </div>
+        <p class="card-description">
+          Automated checks executed on every push to <code>main</code> and manual dispatch.
+        </p>
+        <ul class="pipeline-steps">
+          <li><span class="step-check" aria-hidden="true">&#10003;</span> Node.js 22 Runtime</li>
+          <li><span class="step-check" aria-hidden="true">&#10003;</span> Syntax &amp; Asset Build</li>
+          <li><span class="step-check" aria-hidden="true">&#10003;</span> Automated Test Suite</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>Powered by Autonomous DevOps Agent</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+

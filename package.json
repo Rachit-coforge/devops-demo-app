@@ -1,0 +1,19 @@
+{
+  "name": "devops-demo-app",
+  "version": "1.0.0",
+  "description": "Lightweight demo web application for testing Autonomous DevOps Agent GitHub Actions CI/CD pipelines and failure detection.",
+  "main": "build.js",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node -e \"const fs=require('fs'),{execFileSync}=require('child_process');['index.html','style.css','script.js','package.json','build.js','.github/workflows/ci.yml'].forEach(f=>{if(!fs.existsSync(f))throw new Error('Missing file: '+f)});['script.js','build.js'].forEach(f=>execFileSync(process.execPath,['--check',f],{stdio:'inherit'}));console.log('All application tests passed');\""
+  },
+  "keywords": [
+    "devops",
+    "ci-cd",
+    "github-actions",
+    "demo",
+    "autonomous-agent"
+  ],
+  "license": "MIT"
+}
+

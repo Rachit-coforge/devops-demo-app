@@ -1,0 +1,162 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+
+    name: Build, Test, and Simulate Deployment
+
+    runs-on: [self-hosted, Windows, X64]
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      # Step 3: Initialize pipeline log
+      - name: Initialize Pipeline Log
+        shell: powershell
+        run: |
+          "Starting CI/CD Pipeline..." | Out-File -FilePath pipeline.log -Encoding utf8
+          "Repository: $env:GITHUB_REPOSITORY" | Out-File pipeline.log -Append
+          "Branch: $env:GITHUB_REF_NAME" | Out-File pipeline.log -Append
+          "Commit: $env:GITHUB_SHA" | Out-File pipeline.log -Append
+          "--------------------------------" | Out-File pipeline.log -Append
+
+      # Step 4: Install dependencies
+      - name: Install Dependencies
+        shell: powershell
+        run: |
+          "Installing dependencies..." | Tee-Object -FilePath pipeline.log -Append
+
+          cmd /c "npm ci 2>&1" | Tee-Object -FilePath pipeline.log -Append
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      # Step 5: Build application
+      - name: Build Application
+        shell: powershell
+        run: |
+          "Building application..." | Tee-Object -FilePath pipeline.log -Append
+
+          cmd /c "npm run build 2>&1" | Tee-Object -FilePath pipeline.log -Append
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      # Step 6: Run tests
+      - name: Run Tests
+        shell: powershell
+        run: |
+          "Running tests..." | Tee-Object -FilePath pipeline.log -Append
+
+          cmd /c "npm test 2>&1" | Tee-Object -FilePath pipeline.log -Append
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      # Step 7: Simulated deployment
+      - name: Simulated Deployment
+        shell: powershell
+        run: |
+          "Starting simulated deployment..." | Tee-Object -FilePath pipeline.log -Append
+          "Deploying version v1.0.0..." | Tee-Object -FilePath pipeline.log -Append
+          "Simulated deployment completed successfully." | Tee-Object -FilePath pipeline.log -Append
+
+      # Step 8: Upload logs only if pipeline fails
+      - name: Upload Failure Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-failure-logs
+          path: pipeline.log
+          if-no-files-found: warn
+          retention-days: 7
+
+            # Step 9: Report failure to DevOps Agent
+      - name: Report Failure To DevOps Agent
+        if: failure()
+        shell: powershell
+        run: |
+
+          Write-Host "STEP 1"
+
+          $pipelineLogs = Get-Content pipeline.log -Raw
+
+          Write-Host "STEP 2"
+          Write-Host "Log Length:"
+          Write-Host $pipelineLogs.Length
+
+          # Extract first real application error
+          $errorLines = $pipelineLogs -split "`r?`n" |
+            Where-Object {
+              $_ -match "Error:"
+            } |
+            Where-Object {
+              $_ -notmatch "Process completed with exit code"
+            }
+
+          Write-Host "STEP 3"
+
+          $errorMessage = $errorLines | Select-Object -First 1
+
+          if (:IsNullOrWhiteSpace($errorMessage)) {
+            $errorMessage = "GitHub Actions pipeline failed"
+          }
+
+          Write-Host "STEP 4"
+          Write-Host $errorMessage
+
+          $payload = @{
+            source = "github_actions"
+            workflow_name = "CI/CD Pipeline"
+            job_name = "Build, Test, and Simulate Deployment"
+            run_id = "${{ github.run_id }}"
+            run_number = ${{ github.run_number }}
+            repository = "${{ github.repository }}"
+            branch = "${{ github.ref_name }}"
+            commit_sha = "${{ github.sha }}"
+            failed_stage = "Build Application"
+            error_message = $errorMessage
+            pipeline_logs = $pipelineLogs
+            build_url = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+
+          Write-Host "STEP 5"
+
+          $jsonBody = $payload | ConvertTo-Json -Depth 10
+
+          Write-Host "STEP 6"
+
+          $response = Invoke-RestMethod `
+            -Uri "http://localhost:8000/api/incidents/ci" `
+            -Method POST `
+            -Headers @{
+              Authorization = "Bearer ${{ secrets.CI_API_TOKEN }}"
+            } `
+            -ContentType "application/json" `
+            -Body $jsonBody
+
+          Write-Host "STEP 7"
+
+          $response
+
+          Write-Host "STEP 8"
