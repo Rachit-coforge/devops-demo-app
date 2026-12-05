@@ -121,7 +121,7 @@ jobs:
           $jsonBody = $payload | ConvertTo-Json -Depth 10
 
           $response = Invoke-RestMethod `
-            -Uri "https://tp0k9mjr-8000.inc1.devtunnels.ms/" `
+            -Uri "https://tp0k9mjr-8000.inc1.devtunnels.ms/api/incidents/ci" `
             -Method POST `
             -Headers @{
               Authorization = "Bearer ${{ secrets.CI_API_TOKEN }}"
